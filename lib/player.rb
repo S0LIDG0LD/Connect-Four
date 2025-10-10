@@ -1,6 +1,3 @@
-# frozen_string_literal: true
-
-# This class is needed to initiate a player playing the game
 class Player
   attr_reader :piece
 
@@ -9,20 +6,22 @@ class Player
     @piece = piece
   end
 
-  def play_piece
+  def choose_column
     loop do
-      print "Select your #{piece} position (column): "
-      column = gets.chomp
-      row = grid.each_with_index { |row, index| index if row[column] == "\u{20DD}" }
-      # position.map!(&:to_i)
-      return [row, column] unless row.nil?
-
-      # @board.invalid_position(position[0], position[1])
+      print "Player #{@piece}, choose a column (0-#{@grid.columns - 1}): "
+      input = gets.chomp
+      column = validate_input(input)
+      return column if column
+      puts "Invalid column. Please choose between 0 and #{@grid.columns - 1}."
     end
-    puts @grid
   end
 
-  def to_s
-    piece == "\u{1f534}" ? 'Humanoid with Red Piece' : 'Humanoid with Blue Piece'
+  private
+
+  def validate_input(input)
+    return nil unless input.match?(/^\d+$/)
+
+    column = input.to_i
+    column if column.between?(0, @grid.columns - 1)
   end
 end

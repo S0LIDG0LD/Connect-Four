@@ -1,36 +1,118 @@
-# frozen_string_literal: true
-
-# Class of the grid with 6 rows and 7 columns editable spaces in a 3x3 matrix layout
-# This class should also display the board status to the screen
 class Grid
-  def initialize(player1, player2)
-    @grid = Array.new(6) { Array.new(7, "\u{20DD}") }
-    @current_player_id = 0
-    @players = [player1.new(self, "\u{1f534}"), player2.new(self, "\u{1f535}")]
+  ROWS = 6
+  COLUMNS = 7
+  EMPTY = ' '
+
+  def initialize
+    @grid = Array.new(ROWS) { Array.new(COLUMNS, EMPTY) }
   end
 
-  def play_game
-    # loop do
-    # return false unless can_add_symbol?
-    position = current_player.play_piece
-    # switch_players!
-    # end
-    puts position
+  def rows
+    ROWS
   end
 
-  def current_player
-    @players[@current_player_id]
+  def columns
+    COLUMNS
   end
 
-  def other_player_id
-    1 - @current_player_id
+  def empty?(row, col)
+    @grid[row][col] == EMPTY
   end
 
-  def switch_players!
-    @current_player_id = other_player_id
+  def place_piece(col, piece)
+    return false unless (0..(COLUMNS - 1)).include?(col)
+
+    row = lowest_empty_row(col)
+    return false if row.nil?
+
+    @grid[row][col] = piece
+    true
+  end
+
+  def piece_at(row, col)
+    @grid[row][col]
+  end
+
+  def full?
+    @grid.flatten.none? { |cell| cell == EMPTY }
+  end
+
+  def winner?
+    # Check horizontal
+    ROWS.times do |row|
+      COLUMNS.times do |col|
+        piece = @grid[row][col]
+        next if piece == EMPTY
+
+        if col + 3 < COLUMNS &&
+           @grid[row][col+1] == piece &&
+           @grid[row][col+2] == piece &&
+           @grid[row][col+3] == piece
+          return piece
+        end
+      end
+    end
+
+    # Check vertical
+    COLUMNS.times do |col|
+      ROWS.times do |row|
+        piece = @grid[row][col]
+        next if piece == EMPTY
+
+        if row + 3 < ROWS &&
+           @grid[row+1][col] == piece &&
+           @grid[row+2][col] == piece &&
+           @grid[row+3][col] == piece
+          return piece
+        end
+      end
+    end
+
+    # Check diagonal \
+    ROWS.times do |row|
+      COLUMNS.times do |col|
+        piece = @grid[row][col]
+        next if piece == EMPTY
+
+        if row + 3 < ROWS && col + 3 < COLUMNS &&
+           @grid[row+1][col+1] == piece &&
+           @grid[row+2][col+2] == piece &&
+           @grid[row+3][col+3] == piece
+          return piece
+        end
+      end
+    end
+
+    # Check diagonal /
+    ROWS.times do |row|
+      COLUMNS.times do |col|
+        piece = @grid[row][col]
+        next if piece == EMPTY
+
+        if row + 3 < ROWS && col - 3 >= 0 &&
+           @grid[row+1][col-1] == piece &&
+           @grid[row+2][col-2] == piece &&
+           @grid[row+3][col-3] == piece
+          return piece
+        end
+      end
+    end
+
+    nil
   end
 
   def to_s
-    @grid.reverse_each { |row| puts row.join('    ') }
+    output = ""
+    (ROWS-1).downto(0) do |row|
+      output += @grid[row].join(' | ') + "\n"
+    end
+    output += (0..COLUMNS-1).map { |i| i.to_s }.join('   ') + "\n"
+    output
+  end
+
+  private
+
+  def lowest_empty_row(col)
+    (0..ROWS-1).find { |row| @grid[row][col] == EMPTY }
   end
 end
